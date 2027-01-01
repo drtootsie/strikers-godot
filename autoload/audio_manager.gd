@@ -6,3 +6,19 @@ func play_confirm() -> void:
 	if muted:
 		return
 	# Procedural audio hook for controller-first feedback.
+
+func play_pass() -> void:
+	if muted:
+		return
+
+func play_lob() -> void:
+	if muted:
+		return
+
+func play_tackle() -> void:
+	if muted:
+		return
+
+func play_mega_strike() -> void:
+	if muted:
+		return
