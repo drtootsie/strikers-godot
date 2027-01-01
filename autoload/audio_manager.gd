@@ -38,3 +38,11 @@ func play_tackle() -> void:
 func play_mega_strike() -> void:
 	if muted:
 		return
+
+func play_powerup() -> void:
+	if muted:
+		return
+
+func play_relic_pick() -> void:
+	if muted:
+		return

@@ -5,6 +5,8 @@ const CagePitchScene := preload("res://scenes/cage_pitch.tscn")
 const ActionArenaScript = preload("res://scripts/action_arena.gd")
 const ActionArenaScene := preload("res://scenes/action_arena.tscn")
 const StrikerPlayerScript = preload("res://scripts/striker_player.gd")
+const TeamCaptainScript = preload("res://scripts/team_captain.gd")
+const RogueliteCupScript = preload("res://scripts/roguelite_cup.gd")
 
 @onready var _title_label: Label = Label.new()
 @onready var _status_label: Label = Label.new()
@@ -14,6 +16,9 @@ var _menu_container: CenterContainer = null
 var _pitch: CagePitchScript = null
 var _arena: ActionArenaScript = null
 var _hud_label: Label = null
+var _cup: RogueliteCupScript = null
+var _captain_idx: int = 0
+var _draft_box: HBoxContainer = null
 
 func _ready() -> void:
 	var bg := ColorRect.new()
@@ -29,30 +34,40 @@ func _ready() -> void:
 	vbox.add_theme_constant_override("separation", 18)
 	_menu_container.add_child(vbox)
 
-	_title_label.text = "Strikers Godot"
+	_title_label.text = "Strikers Godot — Roguelite Cup"
 	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title_label.add_theme_font_size_override("font_size", 42)
+	_title_label.add_theme_font_size_override("font_size", 40)
 	vbox.add_child(_title_label)
 
 	var sub := Label.new()
-	sub.text = "Arcade Soccer Roguelite — Tape to Tape x Mario Strikers"
+	sub.text = "Select Captain (Left/Right) | Press A / Space to Start Cup"
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vbox.add_child(sub)
 
-	_status_label.text = "Press A / Space to enter 3D Electrified Cage Pitch"
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vbox.add_child(_status_label)
+	_refresh_captain_label()
 
-	_start_btn.text = "Start Run (Gamepad A)"
+	_start_btn.text = "Start Roguelite Cup (Gamepad A)"
 	_start_btn.pressed.connect(_on_start_pressed)
 	vbox.add_child(_start_btn)
 	_start_btn.grab_focus()
+
+	_draft_box = HBoxContainer.new()
+	_draft_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	_draft_box.add_theme_constant_override("separation", 14)
+	vbox.add_child(_draft_box)
 
 	_hud_label = Label.new()
 	_hud_label.visible = false
 	_hud_label.position = Vector2(24, 18)
 	_hud_label.add_theme_font_size_override("font_size", 20)
 	add_child(_hud_label)
+
+func _refresh_captain_label() -> void:
+	var roster: Array[Dictionary] = TeamCaptainScript.get_roster()
+	var cap: Dictionary = roster[_captain_idx % roster.size()]
+	_status_label.text = "Captain: %s (%s)" % [String(cap.get("name", "")), String(cap.get("ability", ""))]
 
 func _physics_process(delta: float) -> void:
 	if _arena == null and _pitch == null:
@@ -85,18 +100,33 @@ func _physics_process(delta: float) -> void:
 			mega_pct = int(p.mega_charge * 100.0)
 	var home_s: int = _pitch.home_score if _pitch != null else 0
 	var away_s: int = _pitch.away_score if _pitch != null else 0
-	_hud_label.text = "HOME %d - %d AWAY | [A] Pass [B] Lob/Tackle [Hold X] Mega: %d%% | [Start] Menu" % [home_s, away_s, mega_pct]
+	var round_str: String = _cup.get_current_round_name() if _cup != null else "Exhibition"
+	_hud_label.text = "%s | HOME %d - %d AWAY | [A] Pass [B] Lob/Tackle [Hold X] Mega: %d%% | [Start] Menu" % [round_str, home_s, away_s, mega_pct]
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _arena == null and _pitch == null and event.is_action_pressed("action_primary"):
-		_on_start_pressed()
-	elif (_arena != null or _pitch != null) and event.is_action_pressed("pause"):
+	if _arena == null and _pitch == null:
+		if event.is_action_pressed("move_right"):
+			_captain_idx = (_captain_idx + 1) % TeamCaptainScript.get_roster().size()
+			_refresh_captain_label()
+		elif event.is_action_pressed("move_left"):
+			var n: int = TeamCaptainScript.get_roster().size()
+			_captain_idx = (_captain_idx - 1 + n) % n
+			_refresh_captain_label()
+		elif event.is_action_pressed("action_primary"):
+			_on_start_pressed()
+	elif event.is_action_pressed("pause"):
 		_exit_arena()
 
 func _on_start_pressed() -> void:
 	GameState.start_new_run()
 	AudioManager.play_confirm()
-	_status_label.text = "Run active | Seed: %d | Score: %d" % [GameState.run_seed, GameState.score]
+	var roster: Array[Dictionary] = TeamCaptainScript.get_roster()
+	var cap: Dictionary = roster[_captain_idx % roster.size()]
+	var cap_id: String = String(cap.get("id", "volt_striker"))
+	GameState.selected_captain_id = cap_id
+	_cup = RogueliteCupScript.new()
+	_cup.start_cup(GameState.run_seed, cap_id)
+	_status_label.text = "%s vs %s | Seed: %d | Relics: %d" % [_cup.get_current_round_name(), _cup.get_current_opponent_id(), GameState.run_seed, _cup.owned_relics.size()]
 	if _pitch == null:
 		_pitch = CagePitchScene.instantiate() as CagePitchScript
 		add_child(_pitch)
@@ -115,4 +145,5 @@ func _exit_arena() -> void:
 		_arena = null
 	_hud_label.visible = false
 	_menu_container.visible = true
+	_refresh_captain_label()
 	_start_btn.grab_focus()
