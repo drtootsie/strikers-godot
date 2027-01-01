@@ -7,6 +7,6 @@ Inspired by *Tape to Tape x Mario Strikers*.
 - [x] **Gamepad-First InputMap & Autoloads:** Controller + keyboard actions (`move_*`, `action_*`, `pause`), `GameState`, `AudioManager`, and headless `test_runner.gd`.
 
 ## 2. Core Gameplay & Polish Bolts
-- [ ] **3D Electrified Cage Pitch:** Ricochet walls with electric shock stun, goals, and AI goalie dive/clear.
+- [x] **3D Electrified Cage Pitch:** Ricochet walls with electric shock stun, goals, and AI goalie dive/clear.
 - [x] **Pass, Slide Tackle & Mega-Strike:** Gamepad passing, lob, slide tackle, and charged multi-ball Mega-Strikes.
 - [ ] **Roguelite Cup & Power-Ups:** Power-up crates, team captains, and roguelite relic upgrades.
