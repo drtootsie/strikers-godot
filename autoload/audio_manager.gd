@@ -22,3 +22,19 @@ func play_goal() -> void:
 func play_goalie_clear() -> void:
 	if muted:
 		return
+
+func play_pass() -> void:
+	if muted:
+		return
+
+func play_lob() -> void:
+	if muted:
+		return
+
+func play_tackle() -> void:
+	if muted:
+		return
+
+func play_mega_strike() -> void:
+	if muted:
+		return

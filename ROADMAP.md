@@ -8,5 +8,5 @@ Inspired by *Tape to Tape x Mario Strikers*.
 
 ## 2. Core Gameplay & Polish Bolts
 - [x] **3D Electrified Cage Pitch:** Ricochet walls with electric shock stun, goals, and AI goalie dive/clear.
-- [ ] **Pass, Slide Tackle & Mega-Strike:** Gamepad passing, lob, slide tackle, and charged multi-ball Mega-Strikes.
+- [x] **Pass, Slide Tackle & Mega-Strike:** Gamepad passing, lob, slide tackle, and charged multi-ball Mega-Strikes.
 - [ ] **Roguelite Cup & Power-Ups:** Power-up crates, team captains, and roguelite relic upgrades.
